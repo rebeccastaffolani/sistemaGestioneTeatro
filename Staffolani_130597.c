@@ -170,10 +170,10 @@ void inserisciSpettacolo (Spettacolo* spettacoli, int *n, int capacita) {
 } 
 
 void stampaSpettacolo_singolo (Spettacolo spett) {
+    printf("-----------------\n");
     printf("Codice: %d | Titolo: %s | Genere: %s |", spett.codice_spettacolo, spett.titolo, spett.genere);
     printf(" Data: %s | Posti totali: %d | Posti disponibili: %d | Prezzo biglietto: %.2f\n", 
         spett.data_spettacolo, spett.posti_totali, spett.posti_disponibili, spett.prezzo_biglietto);
-    printf("-----------------\n");
 }
 
 void stampaProgrammazSpettacoli (Spettacolo* spettacoli, int n) {
@@ -737,6 +737,7 @@ float percMediaOccupazSale (Spettacolo* spettacoli, int num_spettacoli) {
     return media_occupazione; 
 }
 
+/*--- STATISTICHE GENERALI ---*/
 void statisticheGenerali (Spettacolo* spettacoli, int num_spettacoli, Cliente* clienti, int num_clienti, NodoPrenotazione* prenotazioni, NodoAttesa* lista_attesa) {
     printf("Numero di spettacoli nel cartellone: %d\n", num_spettacoli);
 
@@ -772,6 +773,100 @@ void statisticheGenerali (Spettacolo* spettacoli, int num_spettacoli, Cliente* c
     
     printf("Percentuale media di occupazione delle sale: %.2f %%\n", percMediaOccupazSale(spettacoli, num_spettacoli));
 }
+
+void spettacoliPerGenere (Spettacolo* spettacoli, int num_spettacoli) {
+    if (num_spettacoli == 0) {
+        printf("Non ci sono spettacoli in programma.\n");
+        return;
+    }
+    // Alloco dinamicamente un array per segnare se un genere è già stato considerato o no 
+    int *considerato = malloc(num_spettacoli * sizeof(int)); 
+
+    if (considerato == NULL) {
+        printf("Errore nell'allocazione di memoria.\n");
+        return;
+    }
+    // inizializzo a 0 tutti gli elementi 
+    for (int i = 0; i < num_spettacoli; i++) {
+        considerato[i] = 0;  
+    }
+    // Scorro l'array degli spettacoli 
+    for (int i = 0; i < num_spettacoli; i++) {
+        if (considerato[i] == 0) {
+            // Se non è stato considerato scorro tutti gli spettacoli e vedo se sono dello stesso genere
+            int count = 0; 
+            for (int j = i; j < num_spettacoli; j++) {
+                if (strcmp(spettacoli[j].genere, spettacoli[i].genere) == 0) {
+                    count ++; 
+                    considerato[j] = 1; // il genere dello spettacolo j-esimo è stato considerato
+                }
+            }
+            printf("%s : %d spettacoli\n", spettacoli[i].genere, count);
+        }
+    }
+    // Deallocazione memoria
+    free(considerato);
+}
+
+void top5SpettacoliPerIncasso (Spettacolo* spettacoli, int num_spettacoli, NodoPrenotazione* prenotazioni) {
+    if (num_spettacoli == 0) {
+        printf("Non ci sono spettacoli in programma.\n");
+        return; 
+    }
+
+    // Dichiaro una struttura locale 
+    typedef struct SpettacoliPerIncasso {
+        int indice; 
+        float incasso; 
+    } SpettacoliPerIncasso;
+
+    // Alloco dinamicamente array in cui salvo le strutture 
+    SpettacoliPerIncasso *spett = malloc(num_spettacoli * sizeof(SpettacoliPerIncasso));
+    
+    if (spett == NULL) {
+        printf("Errore nell'allocazione della memoria.\n");
+        return;
+    }
+    // Inizializzo l'array con i dati delle strutture
+    for (int i = 0; i < num_spettacoli; i++) {
+        spett[i].incasso = 0; 
+        spett[i].indice = i; 
+    } 
+
+    // Calcolo l'incasso di ogni spettacolo 
+    for (int i = 0; i < num_spettacoli; i++) {
+        NodoPrenotazione *p = prenotazioni; 
+        while (p != NULL) {
+            if (p->dati.codice_spettacolo == spettacoli[i].codice_spettacolo) {
+                spett[i].incasso += p->dati.importo_totale;
+            }
+            p = p->next; 
+        }
+    }
+
+    // Ordino con bubble sort in ordine decrescente rispetto agli incassi 
+    SpettacoliPerIncasso temp; 
+    for (int i = 0; i < num_spettacoli - 1; i++) {
+        for (int j = 0; j < num_spettacoli - 1 - i; j++) {
+            if (spett[j].incasso < spett[j + 1].incasso) {
+                temp = spett[j];
+                spett[j] = spett[j+1];
+                spett[j+1] = temp; 
+            }
+        }
+    }
+
+    // Stampo i risultati
+    int n = 5; 
+    if (num_spettacoli < 5) n = num_spettacoli; 
+    for (int i = 0; i < n; i++) {
+        stampaSpettacolo_singolo (spettacoli[spett[i].indice]);
+        printf("Incasso totale: %.2f\n", spett[i].incasso);
+    }
+
+    free(spett); // deallocazione della memoria
+}
+
 
 int main() {
     int capacita_spettacoli, capacita_clienti; 
@@ -937,9 +1032,11 @@ int main() {
                 break; 
             case 16: 
                 // Spettacoli per genere
+                spettacoliPerGenere (spettacoli, num_spettacoli);
                 break; 
             case 17: 
                 // Top 5 spettacoli per incasso
+                top5SpettacoliPerIncasso (spettacoli, num_spettacoli, prenotazioni);
                 break; 
             case 18: 
                 // Salva database su file binario
