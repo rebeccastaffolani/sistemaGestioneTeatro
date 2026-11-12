@@ -701,6 +701,25 @@ void visualizzaAttesa (NodoAttesa* lista_attesa, Spettacolo* spettacoli, int num
     }
 }
 
+void liberaListaPrenotazioni (NodoPrenotazione* prenotazioni) {
+    NodoPrenotazione *p = prenotazioni; 
+    while (p != NULL) {
+        NodoPrenotazione* temp = p; 
+        p = p->next;
+        free(temp); 
+    }
+}
+
+void liberaListaAttesa (NodoAttesa* lista_attesa) {
+    NodoAttesa *p = lista_attesa; 
+    while (p != NULL) {
+        NodoAttesa* temp = p; 
+        p = p->next;
+        free(temp); 
+    }
+}
+
+/*--- STATISTICHE GENERALI ---*/
 void migliorSpettacolo (Spettacolo* spettacoli, int num_spettacoli) {
     if (num_spettacoli == 0)
     {
@@ -737,7 +756,6 @@ float percMediaOccupazSale (Spettacolo* spettacoli, int num_spettacoli) {
     return media_occupazione; 
 }
 
-/*--- STATISTICHE GENERALI ---*/
 void statisticheGenerali (Spettacolo* spettacoli, int num_spettacoli, Cliente* clienti, int num_clienti, NodoPrenotazione* prenotazioni, NodoAttesa* lista_attesa) {
     printf("Numero di spettacoli nel cartellone: %d\n", num_spettacoli);
 
@@ -867,6 +885,424 @@ void top5SpettacoliPerIncasso (Spettacolo* spettacoli, int num_spettacoli, NodoP
     free(spett); // deallocazione della memoria
 }
 
+/*--- GESTIONE FILE ---*/
+int salvaSpettacoli (Spettacolo* spettacoli, int num_spettacoli) { //restituisce 1 se è andato a buon fine, altrimenti 0
+    FILE *fp;
+
+    fp = fopen("spettacoli.dat", "wb");
+
+    if (fp == NULL) {
+        printf("Errore nell'apertura del file.\n");
+        return 0;
+    }
+    // Scrivo il numero di spettacoli 
+    if (fwrite(&num_spettacoli, sizeof(int), 1, fp) != 1) {
+        printf("Errore nel salvataggio  nel file del numero di spettacoli.\n");
+        fclose(fp); 
+        return 0; 
+    }
+    // Scrivo l'array degli spettacoli 
+    if (fwrite(spettacoli, sizeof(Spettacolo), num_spettacoli, fp) != num_spettacoli) {
+        printf("Errore nel salvataggio degli spettacoli.\n");
+        fclose(fp); 
+        return 0; 
+    }
+
+    fclose(fp); 
+    return 1; 
+}
+
+int salvaClienti (Cliente* clienti, int num_clienti) {
+    FILE *fp;
+
+    fp = fopen("clienti.dat", "wb");
+
+    if (fp == NULL) {
+        printf("Errore nell'apertura del file.\n");
+        return 0;
+    }
+    // Scrivo il numero di spettacoli 
+    if (fwrite(&num_clienti, sizeof(int), 1, fp) != 1) {
+        printf("Errore nel salvataggio  nel file del numero di clienti.\n");
+        fclose(fp); 
+        return 0; 
+    }
+    // Scrivo l'array degli spettacoli 
+    if (fwrite(clienti, sizeof(Cliente), num_clienti, fp) != num_clienti) {
+        printf("Errore nel salvataggio dei clienti.\n");
+        fclose(fp); 
+        return 0; 
+    }
+
+    fclose(fp); 
+    return 1; 
+}
+
+int salvaPrenotazioni (NodoPrenotazione* prenotazioni) {
+    FILE *fp; 
+    fp = fopen("prenotazioni.dat", "wb");
+
+    if (fp == NULL) {
+        printf("Errore nell'apertura del file.\n");
+        return 0;
+    }
+
+    // Conto il numero di prenotazioni
+    int count = 0; 
+    NodoPrenotazione *testa = prenotazioni; 
+    while (testa != NULL) {
+        count++; 
+        testa = testa->next; 
+    }
+
+    if (fwrite(&count, sizeof(int), 1, fp) != 1) {
+        printf("Errore nel salvataggio del numero di prenotazioni.\n");
+        fclose(fp); 
+        return 0;
+    }
+
+    NodoPrenotazione *p = prenotazioni; 
+    while (p != NULL) {
+        if (fwrite(&p->dati, sizeof(Prenotazione), 1, fp) != 1) {
+            printf("Errore nel salvataggio delle prenotazioni.\n");
+            fclose(fp); 
+            return 0; 
+        }
+        p = p->next;
+    }
+
+    fclose(fp); 
+    return 1; 
+}
+
+int salvaAttesa (NodoAttesa* lista_attesa) {
+    FILE *fp; 
+    fp = fopen("attesa.dat", "wb");
+
+    if (fp == NULL) {
+        printf("Errore nell'apertura del file.\n");
+        return 0;
+    }
+
+    // Conto il numero di prenotazioni
+    int count = 0; 
+    NodoAttesa *testa = lista_attesa; 
+    while (testa != NULL) {
+        count++; 
+        testa = testa->next; 
+    }
+
+    if (fwrite(&count, sizeof(int), 1, fp) != 1) {
+        printf("Errore nel salvataggio del numero di richieste di attesa.\n");
+        fclose(fp); 
+        return 0;
+    }
+
+    NodoAttesa *p = lista_attesa; 
+    while (p != NULL) {
+        if (fwrite(&p->dati, sizeof(RichiestaAttesa), 1, fp) != 1) {
+            printf("Errore nel salvataggio delle richieste di attesa.\n");
+            fclose(fp); 
+            return 0; 
+        }
+        p = p->next;
+    }
+
+    fclose(fp); 
+    return 1; 
+}
+
+void salvaFileBinario (Spettacolo* spettacoli, int num_spettacoli, Cliente* clienti, int num_clienti, NodoPrenotazione* prenotazioni, NodoAttesa* lista_attesa) {
+    int salvataggio = 1; // riuscito = 1; non riuscito = 0
+    if (salvaSpettacoli (spettacoli, num_spettacoli) == 0) salvataggio = 0; 
+    if (salvaClienti (clienti, num_clienti) == 0) salvataggio = 0;
+    if (salvaPrenotazioni (prenotazioni) == 0) salvataggio = 0;
+    if (salvaAttesa (lista_attesa) == 0) salvataggio = 0; 
+
+    if (salvataggio == 1) {
+        printf("Salvataggio avvenuto con successo!\n");
+    } else {
+        printf("Ci sono stati errori durante il salvataggio.\n");
+    }
+}
+
+int caricaSpettacoli (Spettacolo** spettacoli, int *num_spettacoli, int *capacita_spettacoli) { //restituisce 1 se è andato a buon fine, altrimenti 0
+    // Do in input i puntatori perchè devo cambiare i valori delle variabili nel main e non solo nella funzione locale
+    FILE *fp;
+
+    fp = fopen("spettacoli.dat", "rb");
+
+    if (fp == NULL) {
+        printf("File non trovato.\n");
+        return 0;
+    }
+    // Leggo il numero di spettacoli 
+    if (fread(num_spettacoli, sizeof(int), 1, fp) != 1) {
+        printf("Errore nella lettura del numero di spettacoli.\n");
+        fclose(fp); 
+        return 0; 
+    }
+    
+    if (*num_spettacoli < 0) {
+        printf("Numero di spettacoli non valido.\n");
+        fclose(fp); 
+        return 0; 
+    } else if (*num_spettacoli > *capacita_spettacoli) {
+        Spettacolo *temp = realloc(*spettacoli, *num_spettacoli * sizeof(Spettacolo));
+        if (temp == NULL) {
+            printf("Errore nell'allocazione della memoria.\n");
+            fclose(fp); 
+            return 0;
+        }
+
+        *spettacoli = temp; 
+        *capacita_spettacoli = *num_spettacoli; 
+    }
+    
+    if (*num_spettacoli > 0) {
+        if (fread(*spettacoli, sizeof(Spettacolo), *num_spettacoli, fp) != *num_spettacoli) {
+            printf("Errore nella lettura degli spettacoli.\n");
+            fclose(fp); 
+            return 0; 
+        }
+    } 
+    fclose(fp); 
+    return 1; 
+}
+
+int caricaClienti (Cliente** clienti, int *num_clienti, int *capacita_clienti) { //restituisce 1 se è andato a buon fine, altrimenti 0
+    FILE *fp;
+
+    fp = fopen("clienti.dat", "rb");
+
+    if (fp == NULL) {
+        printf("File non trovato.\n");
+        return 0;
+    }
+    // Leggo il numero di spettacoli 
+    if (fread(num_clienti, sizeof(int), 1, fp) != 1) {
+        printf("Errore nella lettura del numero di clienti.\n");
+        fclose(fp); 
+        return 0; 
+    }
+    
+    if (*num_clienti < 0) {
+        printf("Numero di clienti non valido.\n");
+        fclose(fp); 
+        return 0; 
+    } else if (*num_clienti > *capacita_clienti) {
+        Cliente *temp = realloc(*clienti, *num_clienti * sizeof(Cliente));
+        if (temp == NULL) {
+            printf("Errore nell'allocazione della memoria.\n");
+            fclose(fp); 
+            return 0;
+        }
+
+        *clienti = temp; 
+        *capacita_clienti = *num_clienti; 
+    }
+    
+    if (*num_clienti > 0) {
+        if (fread(*clienti, sizeof(Cliente), *num_clienti, fp) != *num_clienti) {
+            printf("Errore nella lettura dei clienti.\n");
+            fclose(fp); 
+            return 0; 
+        }
+    } 
+    fclose(fp); 
+    return 1; 
+}
+
+int caricaPrenotazioni (NodoPrenotazione** prenotazioni, int *prossimo_codice) {
+    int n; // numero di prenotazioni
+    int max_codice = 0; // codice prenotazioni
+
+    FILE *fp; 
+    fp = fopen("prenotazioni.dat", "rb");
+
+    if (fp == NULL) {
+        printf("File non trovato.\n");
+        return 0;
+    }
+
+    if (fread(&n, sizeof(int), 1, fp) != 1) {
+        printf("Errore nella lettura del numero di prenotazioni.\n");
+        fclose(fp); 
+        return 0; 
+    }
+
+    if (n < 0) {
+        printf("Numero di prenotazioni non valido.\n");
+        fclose(fp); 
+        return 0; 
+    }
+
+    // libero la lista precedente
+    liberaListaPrenotazioni (*prenotazioni);
+    *prenotazioni = NULL; 
+
+    Prenotazione dati;  // dati della prenotazione 
+
+    // leggo le prenotazioni e costruisco la nuova lista
+    for (int i = 0; i < n; i++) {
+        if (fread(&dati, sizeof(Prenotazione), 1, fp) != 1) {
+            printf("Errore nella lettura delle prenotazioni.\n");
+            fclose(fp);
+            liberaListaPrenotazioni(*prenotazioni);
+            *prenotazioni = NULL;
+            return 0;
+        }
+
+        // creo nuovo nodo prenotazione e lo inserisco in coda
+        *prenotazioni = inserisciInCodaPrenotazione (*prenotazioni, dati);
+
+        if (dati.codice_prenotazione > max_codice) max_codice = dati.codice_prenotazione;
+    }
+
+    *prossimo_codice = max_codice + 1;
+
+    fclose(fp); 
+    return 1;
+}
+
+int caricaAttesa (NodoAttesa** lista_attesa) {
+    int n; // numero di richieste
+
+    FILE *fp; 
+    fp = fopen("attesa.dat", "rb");
+
+    if (fp == NULL) {
+        printf("File non trovato.\n");
+        return 0;
+    }
+
+    if (fread(&n, sizeof(int), 1, fp) != 1) {
+        printf("Errore nella lettura del numero di richieste di attesa.\n");
+        fclose(fp); 
+        return 0; 
+    }
+
+    if (n < 0) {
+        printf("Numero di richieste di attesa non valido.\n");
+        fclose(fp); 
+        return 0; 
+    }
+    
+    // libero la lista precedente
+    liberaListaAttesa (*lista_attesa);
+    *lista_attesa = NULL; 
+
+    RichiestaAttesa dati;  // dati della richiesta di attesa 
+
+    // leggo le richieste di attesa e costruisco la nuova lista
+    for (int i = 0; i < n; i++) {
+        if (fread(&dati, sizeof(RichiestaAttesa), 1, fp) != 1) {
+            printf("Errore nella lettura delle richieste di attesa.\n");
+            fclose(fp);
+            liberaListaAttesa(*lista_attesa);
+            *lista_attesa = NULL;
+            return 0;
+        }
+
+        // creo nuovo nodo richiesta di attesa e lo inserisco in coda
+        *lista_attesa = inserisciInCodaAttesa (*lista_attesa, dati);
+    }
+
+    fclose(fp); 
+    return 1;
+}
+
+void caricaFileBinario (Spettacolo** spettacoli, int *num_spettacoli, int *capacita_spettacoli, Cliente** clienti, int *num_clienti, int *capacita_clienti, NodoPrenotazione** prenotazioni, int *prossimo_codice, NodoAttesa** lista_attesa) {
+    int caricamento = 1; // riuscito = 1, non riuscito = 0
+    if (caricaSpettacoli (spettacoli, num_spettacoli, capacita_spettacoli) == 0) caricamento = 0; 
+    if (caricaClienti (clienti, num_clienti, capacita_clienti) == 0) caricamento = 0;
+    if (caricaPrenotazioni (prenotazioni, prossimo_codice) == 0) caricamento = 0;
+    if (caricaAttesa (lista_attesa) == 0) caricamento = 0; 
+
+    if (caricamento == 1) {
+        printf("Caricamento avvenuto con successo!\n");
+    } else {
+        printf("Ci sono stati errori durante il caricamento.\n");
+    }
+}
+
+int esportaCatalogo (Spettacolo* spettacoli, int num_spettacoli) {
+    
+    FILE *fp; 
+    fp = fopen("catalogo.txt", "w");
+    if (fp == NULL) {
+        printf("Errore nell'apertura del file.\n");
+        return 0;
+    }
+
+    for (int i = 0; i < num_spettacoli; i++) {
+        fprintf(fp, "Codice: %d | Titolo: %s | Genere: %s | Data: %s | Posti: %d / %d | Prezzo: %.2f\n", 
+            spettacoli[i].codice_spettacolo, spettacoli[i].titolo, spettacoli[i].genere, 
+            spettacoli[i].data_spettacolo, spettacoli[i].posti_disponibili, 
+            spettacoli[i].posti_totali, spettacoli[i].prezzo_biglietto);
+    }
+
+    fclose(fp); 
+    return 1; 
+}
+
+int esportaReport (NodoPrenotazione* prenotazioni, Spettacolo* spettacoli, int num_spettacoli, Cliente* clienti, int num_clienti) {
+    FILE *fp; 
+    fp = fopen("report_prenotazioni.txt", "w");
+    if (fp == NULL) {
+        printf("Errore nell'apertura del file.\n");
+        return 0;
+    }
+    int n = 0; // numero prenotazioni 
+    float incasso = 0.0; 
+    NodoPrenotazione *p = prenotazioni; 
+    while (p != NULL) {
+        int s = cercaSpettacolo (spettacoli, num_spettacoli, p->dati.codice_spettacolo); //indice spettacolo
+        int c = cercaCliente (clienti, num_clienti, p->dati.codice_cliente); //indice cliente
+        if (s == -1 || c == -1) {
+            printf("Errore: spettacolo o cliente non trovato.\n");
+            fclose(fp); 
+            return 0; 
+        }
+        
+        fprintf(fp, "Codice prenotazioni: %d | Spettacolo: %s (codice: %d) | Cliente: %s %s (codice: %d) | Numero posti: %d | Importo %.2f | Data: %s\n",
+        p->dati.codice_prenotazione, spettacoli[s].titolo, p->dati.codice_spettacolo, clienti[c].cognome, clienti[c].nome, p->dati.codice_cliente, 
+        p->dati.numero_posti, p->dati.importo_totale, p->dati.data_prenotazione);
+        n++;
+        incasso += p->dati.importo_totale;
+
+        p = p->next; 
+    }
+    fprintf(fp, "Numero di prenotazioni totale: %d\nIncasso totale: %.2f euro\n", n, incasso);
+    fclose(fp); 
+    return 1; 
+}
+
+void uscitaProgramma (Spettacolo* spettacoli, int num_spettacoli, Cliente* clienti, int num_clienti, NodoPrenotazione* prenotazioni, NodoAttesa* lista_attesa) {
+    char scelta; 
+    do {
+        printf("Vuoi salvare i dati su un file binario? [s/n] ");
+        scanf(" %c", &scelta);
+        while (getchar() != '\n');
+        if (scelta == 's' || scelta == 'S') {
+            salvaFileBinario(spettacoli, num_spettacoli, clienti, num_clienti, prenotazioni, lista_attesa);
+        } else if (scelta == 'n' || scelta == 'N') {
+            printf("I dati non verranno salvati.\n");
+        } else {
+            printf("Scelta non valida, riprova.\n");
+        }
+    } while (scelta != 's' && scelta != 'S' && scelta != 'n' && scelta != 'N');
+
+    // Deallocazione delle liste
+    liberaListaAttesa(lista_attesa);
+    liberaListaPrenotazioni(prenotazioni);
+
+    // Deallocazione degli array 
+    free(spettacoli);
+    free(clienti); 
+    
+    printf("Memoria deallocata correttamente.\n");
+}
 
 int main() {
     int capacita_spettacoli, capacita_clienti; 
@@ -1040,18 +1476,31 @@ int main() {
                 break; 
             case 18: 
                 // Salva database su file binario
+                salvaFileBinario (spettacoli, num_spettacoli, clienti, num_clienti, prenotazioni, lista_attesa);
                 break; 
             case 19: 
                 // Carica database da file binario
+                caricaFileBinario (&spettacoli, &num_spettacoli, &capacita_spettacoli, &clienti, &num_clienti, &capacita_clienti, &prenotazioni, &codice_prenotaz, &lista_attesa);
                 break; 
             case 20: 
                 // Esporta catalogo in formato testo
+                if (esportaCatalogo (spettacoli, num_spettacoli) == 1) {
+                    printf("Esportazione del catalogo degli spettacoli avvenuta con successo.\n");
+                } else {
+                    printf("Errore durante l'esportazione del catalogo.\n");
+                }
                 break; 
             case 21: 
                 // Esporta report prenotazioni in formato testo
+                if (esportaReport (prenotazioni, spettacoli, num_spettacoli, clienti, num_clienti) == 1) {
+                    printf("Report esportato correttamente.\n");
+                } else {
+                    printf("Errore durante l'esportazione del report.\n");
+                }
                 break; 
             case 22: 
                 // Esci 
+                uscitaProgramma (spettacoli, num_spettacoli, clienti, num_clienti, prenotazioni, lista_attesa);
                 printf("\nUscita dal programma.\n");
                 break; 
             default: 
