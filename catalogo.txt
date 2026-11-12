@@ -1,0 +1,6 @@
+Codice: 101 | Titolo: Amleto | Genere: Dramma | Data: 20/12/2026 | Posti: 44 / 50 | Prezzo: 25.00
+Codice: 102 | Titolo: Il malato immaginario | Genere: Commedia | Data: 22/12/2026 | Posti: 0 / 40 | Prezzo: 18.00
+Codice: 103 | Titolo: Lo schiaccianoci | Genere: Balletto | Data: 27/12/2026 | Posti: 57 / 60 | Prezzo: 30.00
+Codice: 104 | Titolo: La traviata | Genere: Opera | Data: 10/01/2027 | Posti: 80 / 80 | Prezzo: 45.00
+Codice: 105 | Titolo: Romeo e Giulietta | Genere: Dramma | Data: 15/01/2027 | Posti: 35 / 35 | Prezzo: 22.00
+Codice: 106 | Titolo: Il barbiere di Siviglia | Genere: Opera | Data: 21/01/2027 | Posti: 70 / 70 | Prezzo: 38.00
