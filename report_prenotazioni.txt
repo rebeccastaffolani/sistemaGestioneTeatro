@@ -1,9 +1,0 @@
-Codice prenotazioni: 1 | Spettacolo: Amleto (codice: 101) | Cliente: Rossi Marco (codice: 201) | Numero posti: 2 | Importo 50.00 | Data: 08/11/2026
-Codice prenotazioni: 2 | Spettacolo: Amleto (codice: 101) | Cliente: Bianchi Giulia (codice: 202) | Numero posti: 4 | Importo 100.00 | Data: 09/11/2026
-Codice prenotazioni: 3 | Spettacolo: Il malato immaginario (codice: 102) | Cliente: Verdi Luca (codice: 203) | Numero posti: 10 | Importo 180.00 | Data: 09/11/2026
-Codice prenotazioni: 4 | Spettacolo: Il malato immaginario (codice: 102) | Cliente: Conti Sara (codice: 204) | Numero posti: 10 | Importo 180.00 | Data: 10/11/2026
-Codice prenotazioni: 5 | Spettacolo: Il malato immaginario (codice: 102) | Cliente: Moretti Anna (codice: 205) | Numero posti: 10 | Importo 180.00 | Data: 10/11/2026
-Codice prenotazioni: 6 | Spettacolo: Il malato immaginario (codice: 102) | Cliente: Ricci Paolo (codice: 206) | Numero posti: 10 | Importo 180.00 | Data: 11/11/2026
-Codice prenotazioni: 7 | Spettacolo: Lo schiaccianoci (codice: 103) | Cliente: Gallo Elena (codice: 207) | Numero posti: 3 | Importo 90.00 | Data: 11/11/2026
-Numero di prenotazioni totale: 7
-Incasso totale: 960.00 euro
