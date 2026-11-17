@@ -95,8 +95,13 @@ int confrontaDate(char data1[], char data2[]) {
     return 0; // se sono uguali 
 }
 
+void cleanBuffer () {
+    while (getchar() != '\n');
+}
+
 // --- GESTIONE SPETTACOLI ---
 int cercaSpettacolo (Spettacolo* spettacoli, int n, int codice) {
+
     for (int i = 0; i < n; i++) {
         if (spettacoli[i].codice_spettacolo == codice) {
             // lo spettacolo già esiste, restituisco la sua posizione nell'array
@@ -109,7 +114,7 @@ int cercaSpettacolo (Spettacolo* spettacoli, int n, int codice) {
 void inserisciSpettacolo (Spettacolo** spettacoli, int *n, int *capacita) {
     if (*n >= *capacita) {
         // Usiamo realloc 
-        Spettacolo* temp = (Spettacolo*) realloc(*spettacoli, *(capacita + 10) * sizeof(Spettacolo));
+        Spettacolo* temp = (Spettacolo*) realloc(*spettacoli, (*capacita + 10) * sizeof(Spettacolo));
         if (temp == NULL) {
             printf("Errore nell'allocazione della memoria.\n");
             return;
@@ -122,7 +127,7 @@ void inserisciSpettacolo (Spettacolo** spettacoli, int *n, int *capacita) {
     do {
     printf("Inserisci il codice dello spettacolo: ");
     scanf("%d", &nuovo.codice_spettacolo);
-    while (getchar() != '\n');
+    cleanBuffer(); 
     // Controllo se il codice è univoco
     if (cercaSpettacolo(*spettacoli, *n , nuovo.codice_spettacolo) != -1) 
     {
@@ -138,7 +143,7 @@ void inserisciSpettacolo (Spettacolo** spettacoli, int *n, int *capacita) {
     do {
         printf("Inserisci la data dello spettacolo (GG/MM/AAAA): ");
         scanf("%10s", nuovo.data_spettacolo);
-        while (getchar() != '\n');
+        cleanBuffer(); 
         // Controllo la data
         if (validaData (nuovo.data_spettacolo) != 1)
         {
@@ -149,7 +154,7 @@ void inserisciSpettacolo (Spettacolo** spettacoli, int *n, int *capacita) {
     do {
         printf("Inserisci il numero di posti totali: ");
         scanf("%d", &nuovo.posti_totali);
-        while (getchar() != '\n');
+        cleanBuffer(); 
         // Controllo numero posti totali
         if (nuovo.posti_totali <= 0) {
             printf("La capienza della sala deve essere maggiore di zero. Riprova.\n");
@@ -159,7 +164,7 @@ void inserisciSpettacolo (Spettacolo** spettacoli, int *n, int *capacita) {
     do {
         printf("Inserisci il prezzo del biglietto: ");
         scanf("%f", &nuovo.prezzo_biglietto);
-        while (getchar() != '\n');
+        cleanBuffer(); 
         // Controllo prezzo del biglietto
         if (nuovo.prezzo_biglietto <= 0) {
             printf("Il prezzo del biglietto deve essere maggiore di zero. Riprova.\n");
@@ -171,13 +176,29 @@ void inserisciSpettacolo (Spettacolo** spettacoli, int *n, int *capacita) {
 } 
 
 void stampaSpettacolo_singolo (Spettacolo spett) {
+
     printf("-----------------\n");
     printf("Codice: %d | Titolo: %s | Genere: %s |", spett.codice_spettacolo, spett.titolo, spett.genere);
     printf(" Data: %s | Posti totali: %d | Posti disponibili: %d | Prezzo biglietto: %.2f\n", 
         spett.data_spettacolo, spett.posti_totali, spett.posti_disponibili, spett.prezzo_biglietto);
 }
 
+void trovaSpettacolo (Spettacolo* spettacoli, int num_spettacoli) {
+    int ricerca; 
+    // Cerca spettacolo per codice
+    printf("Inserisci il codice dello spettacolo da cercare: ");
+    scanf("%d", &ricerca);
+    cleanBuffer(); 
+    int index = cercaSpettacolo(spettacoli, num_spettacoli, ricerca);
+    if (index != -1) {
+        stampaSpettacolo_singolo(spettacoli[index]);
+    } else {
+        printf("Lo spettacolo con codice %d non esiste.\n", ricerca);
+    }
+}
+
 void stampaProgrammazSpettacoli (Spettacolo* spettacoli, int n) {
+
     if (n == 0) {
         printf("Non ci sono spettacoli registrati.\n");
         return;
@@ -187,8 +208,13 @@ void stampaProgrammazSpettacoli (Spettacolo* spettacoli, int n) {
     }
 }
 
-void cercaGenere (Spettacolo* spettacoli, int n, char genere[]) {
+void cercaGenere (Spettacolo* spettacoli, int n) {
+    printf("Inserisci il genere da cercare: ");
+    char genere[51];
+    fgets(genere, 51, stdin);
+    genere[strcspn(genere, "\n")] = '\0'; 
     int trovato = 0; 
+    printf("SPETTACOLI DEL GENERE: %s\n", genere);
     for (int i = 0; i < n; i++) {
         if (strcmp(spettacoli[i].genere, genere) == 0) {
             stampaSpettacolo_singolo(spettacoli[i]);
@@ -243,6 +269,7 @@ void cercaSpettacoloConPostiDisponibili (Spettacolo* spettacoli, int n) {
 
 // --- GESTIONE CLIENTI ---
 int cercaCliente (Cliente* clienti, int n, int codice) {
+
     for (int i = 0; i < n; i++) {
         if (clienti[i].codice_cliente == codice) {
             // il cliente già esiste, restituisco la sua posizione nell'array
@@ -261,10 +288,11 @@ int validaEmail (char email[]) {
 }
 
 void inserisciCliente (Cliente** clienti, int *n, int *capacita) {
+
     if (*n >= *capacita) {
         // Usiamo realloc 
-        Cliente* temp = (Cliente*) realloc(clienti, *(capacita + 10) * sizeof(Cliente));
-        if (clienti == NULL) {
+        Cliente* temp = (Cliente*) realloc(*clienti, (*capacita + 10) * sizeof(Cliente));
+        if (temp == NULL) {
             printf("Errore nell'allocazione della memoria.\n");
             return; 
         }
@@ -275,12 +303,12 @@ void inserisciCliente (Cliente** clienti, int *n, int *capacita) {
     do {
     printf("Inserisci il codice del cliente: "); 
     scanf(" %d", &nuovo.codice_cliente);
+    cleanBuffer(); 
     if (cercaCliente(*clienti, *n , nuovo.codice_cliente) != -1) 
     {
         printf("Errore: codice gia' assegnato ad un altro cliente. Riprova.\n");
     }
     } while (cercaCliente(*clienti, *n , nuovo.codice_cliente) != -1);
-    while (getchar() != '\n');
     printf("Inserisci il nome del cliente: ");
     fgets(nuovo.nome, 51, stdin);
     nuovo.nome[strcspn(nuovo.nome, "\n")] = '\0';
@@ -300,7 +328,7 @@ void inserisciCliente (Cliente** clienti, int *n, int *capacita) {
     do {
         printf("Inserisci la data di iscrizione del cliente (GG/MM/AAAA): ");
         scanf("%10s", nuovo.data_iscrizione);
-        while (getchar() != '\n');
+        cleanBuffer(); 
         // Controllo la data
         if (validaData (nuovo.data_iscrizione) != 1)
         {
@@ -312,12 +340,27 @@ void inserisciCliente (Cliente** clienti, int *n, int *capacita) {
 }
 
 void stampaCliente_singolo (Cliente cliente) {
+
     printf("\n-----------------\n");
     printf("Codice: %d | Nome: %s | Cognome: %s | Email: %s | Data iscrizione: %s\n", 
         cliente.codice_cliente, cliente.nome, cliente.cognome, cliente.email, cliente.data_iscrizione);
 }
 
+void trovaCliente (Cliente* clienti, int num_clienti) {
+    int ricerca; 
+    printf("Inserisci il codice del cliente da cercare: ");
+    scanf("%d", &ricerca);
+    cleanBuffer(); 
+    int index = cercaCliente(clienti, num_clienti, ricerca);
+    if (index != -1) {
+        stampaCliente_singolo(clienti[index]);
+    } else {
+        printf("Il cliente con codice %d non esiste.\n", ricerca);
+    }
+}
+
 void stampaClienti (Cliente* clienti, int n) {
+
     if (n == 0) {
         printf("Non ci sono clienti registrati.\n");
     }
@@ -338,13 +381,15 @@ NodoPrenotazione* creaNodoPrenotazione(Prenotazione prenotazione) {
     return nuovo; 
 }
 
-NodoPrenotazione* inserisciInCodaPrenotazione(NodoPrenotazione* testa, Prenotazione prenotazione) {
+NodoPrenotazione* inserisciInCodaPrenotazione(NodoPrenotazione* testa, Prenotazione prenotazione, int* successo) {
+    *successo = 0; // 0 inserimento fallito, 1 riuscito
     NodoPrenotazione* nuovo = creaNodoPrenotazione(prenotazione);
     if (nuovo == NULL) {
         printf("Errore nella creazione del nodo della prenotazione.\n");
         return testa; 
     }
     if (testa == NULL) {
+        *successo = 1; 
         return nuovo; 
     } 
     NodoPrenotazione* p = testa; 
@@ -352,18 +397,19 @@ NodoPrenotazione* inserisciInCodaPrenotazione(NodoPrenotazione* testa, Prenotazi
         p = p->next; 
     }
     p->next = nuovo; 
+    *successo = 1; 
     return testa;
 }
 
-int cercaPrenotazione(NodoPrenotazione* prenotazioni, int codice_prenotazione) {
+NodoPrenotazione* cercaPrenotazione(NodoPrenotazione* prenotazioni, int codice_prenotazione) {
     NodoPrenotazione* p = prenotazioni; 
     while (p != NULL) {
         if (p->dati.codice_prenotazione == codice_prenotazione) {
-            return 1; // prenotazione esistente
+            return p; // prenotazione esistente
         }
         p = p->next; 
     }
-    return 0; // prenotazione non esistente
+    return NULL; // prenotazione non esistente
 }
 
 NodoAttesa* creaNodoAttesa(RichiestaAttesa richiesta) {
@@ -377,13 +423,16 @@ NodoAttesa* creaNodoAttesa(RichiestaAttesa richiesta) {
     return nuovo; 
 }
 
-NodoAttesa* inserisciInCodaAttesa(NodoAttesa* testa, RichiestaAttesa richiesta) {
+NodoAttesa* inserisciInCodaAttesa(NodoAttesa* testa, RichiestaAttesa richiesta, int* successo) {
+    *successo = 0; 
+
     NodoAttesa* nuovo = creaNodoAttesa(richiesta);
     if (nuovo == NULL) {
         printf("Errore nella creazione del nodo della prenotazione.\n");
         return testa; 
     }
     if (testa == NULL) {
+        *successo = 1; 
         return nuovo; 
     } 
     NodoAttesa* p = testa; 
@@ -391,6 +440,7 @@ NodoAttesa* inserisciInCodaAttesa(NodoAttesa* testa, RichiestaAttesa richiesta) 
         p = p->next; 
     }
     p->next = nuovo; 
+    *successo = 1; 
     return testa;
 }
 
@@ -405,99 +455,104 @@ int cercaRichiestaAttesa(NodoAttesa* lista_attesa, int codice_cliente, int codic
     return 0; //richiesta di attesa non presente
 }
 
-NodoPrenotazione* registraPrenotazione (Spettacolo* spettacoli, int n_spettacoli, Cliente* clienti, int n_clienti, int capacita_clienti, NodoPrenotazione* prenotazioni, int* codice_prenotaz, NodoAttesa** lista_attesa) {
-    // restituisce la nuova testa della lista Prenotazioni 
-    Prenotazione nuova; 
-    int indice_spettacolo, indice_cliente;
+int richiediSpettacolo (Spettacolo* spettacoli, int num_spettacoli, int* codice_spettacolo) {
     
-    printf("Prima di inserire una prenotazione devi inserire lo spettacolo e il cliente nel database!!!\n");
-
-    // Chiedo il codice dello spettacolo e verifico se esiste 
     printf("Inserisci il codice dello spettacolo: ");
-    scanf("%d", &nuova.codice_spettacolo);
-    while (getchar() != '\n');
-    indice_spettacolo = cercaSpettacolo(spettacoli, n_spettacoli, nuova.codice_spettacolo);
+    scanf("%d", codice_spettacolo);
+    cleanBuffer(); 
+    int indice_spettacolo = cercaSpettacolo(spettacoli, num_spettacoli, *codice_spettacolo);
     if (indice_spettacolo == -1) {
-        printf("Errore: lo spettacolo con codice %d non esiste.\n", nuova.codice_spettacolo);
+        printf("Errore: lo spettacolo con codice %d non esiste.\n", *codice_spettacolo);
         printf("Impossibile registrare la prenotazione.\n");
-        return prenotazioni; 
+        return -1; 
     }
+    return indice_spettacolo; 
+}
 
-    // Chiedo il codice del cliente e verifico se esiste 
+int richiediCliente (Cliente** clienti, int* n_clienti, int* capacita_clienti, int* codice_cliente) {
+    int indice_cliente;
     do {
         printf("Inserisci il codice del cliente: ");
-        scanf("%d", &nuova.codice_cliente);
-        while (getchar() != '\n');
-        indice_cliente = cercaCliente(clienti, n_clienti, nuova.codice_cliente);
+        scanf("%d", codice_cliente); //non metto la & perchè è già un puntatore
+        cleanBuffer(); 
+        indice_cliente = cercaCliente(*clienti, *n_clienti, *codice_cliente);
         if (indice_cliente == -1) {
-            printf("Errore: il cliente con codice %d non esiste. Riprova.\n", nuova.codice_cliente);
+            printf("Errore: il cliente con codice %d non esiste. Riprova.\n", *codice_cliente);
             char inserisci; 
-            int scelto = 0; // variabile che mi salva se l'utente ha fatto una scelta valida
-            while (scelto != 1) {
+            do {
                 printf("Vuoi inserire un nuovo cliente? [s/n]");
                 scanf(" %c", &inserisci);
-                while (getchar() != '\n');
+                cleanBuffer(); 
                 if (inserisci == 's' || inserisci == 'S') {
-                    inserisciCliente(&clienti, &n_clienti, &capacita_clienti);
-                    scelto = 1; 
+                    inserisciCliente(clienti, n_clienti, capacita_clienti);
                 } else if (inserisci == 'n' || inserisci == 'N') {
                     printf("Impossibile registrare una prenotazione con un cliente inesistente.\n");
-                    scelto = 1; 
-                    return prenotazioni; 
+                    return -1; 
                 } else {
                     printf("Scelta non valida, riprova.\n");
                 }
-            }
+            } while (inserisci != 's' && inserisci != 'S');
         }
     } while (indice_cliente == -1);
+    return indice_cliente; 
+}
 
+int richiediNumeroPosti() {
+    int numero_posti = 0; 
     do {
         printf("Inserisci il numero di posti da prenotare: ");
-        scanf("%d", &nuova.numero_posti);
-        while (getchar() != '\n');
-        if (nuova.numero_posti <= 0) 
+        scanf("%d", &numero_posti);
+        cleanBuffer(); 
+        if (numero_posti <= 0) 
         {
             printf("Errore: il numero di posti deve essere maggiore di zero. Riprova.\n"); 
-        } else if (nuova.numero_posti > 10) {
+        } else if (numero_posti > 10) {
             printf("Errore: il numero massimo di posti per prenotazione e' 10. Riprova.\n");
         }
-    } while (nuova.numero_posti <= 0 || nuova.numero_posti > 10);
+    } while (numero_posti <= 0 || numero_posti > 10);
+    return numero_posti; 
+}
 
+void richiediDataPrenotazione(char* data_prenotazione) {
     do {
         printf("Inserisci la data della prenotazione (GG/MM/AAAA): ");
-        scanf("%10s", nuova.data_prenotazione); 
-        while (getchar() != '\n');
-        if (validaData(nuova.data_prenotazione) != 1) 
+        scanf("%10s", data_prenotazione); 
+        cleanBuffer(); 
+        if (validaData(data_prenotazione) != 1) 
         {
             printf("Errore: la data inserita non e' valida. Riprova. \n");
         }
-    } while (validaData(nuova.data_prenotazione) != 1);
+    } while (validaData(data_prenotazione) != 1);
+}
 
-   if (confrontaDate(nuova.data_prenotazione, spettacoli[indice_spettacolo].data_spettacolo) == 1) 
-   {
-    printf("Errore: impossibile registrare una prenotazione per uno spettacolo passato.\n");
-    return prenotazioni;
-   }
+NodoPrenotazione* confermaPrenotazione(NodoPrenotazione* prenotazioni, Prenotazione nuova, Spettacolo* spettacoli, int indice_spettacolo, int* codice_prenotaz) {
+    nuova.importo_totale = nuova.numero_posti * spettacoli[indice_spettacolo].prezzo_biglietto; // calcolo l'importo totale
+    nuova.codice_prenotazione = *codice_prenotaz; // assegno il codice della prenotazione
+    
+    // creo un nuovo nodo nella lista delle prenotazioni e lo inserisco in coda 
+    int successo; 
+    prenotazioni = inserisciInCodaPrenotazione(prenotazioni, nuova, &successo);
+    // Controllo se la creazione e l'inserimento sono andati a buon fine
+    if (successo == 0) {
+        printf("Errore: impossibile registrare la prenotazione.\n");
+        return prenotazioni; 
+    }
 
+    spettacoli[indice_spettacolo].posti_disponibili -= nuova.numero_posti; // aggiorno i posti disponibili
+    (*codice_prenotaz)++; // incremento il codice della prenotazione per la prossima prenotazione
+    
+    printf("Prenotazione registrata correttamente!\n");
+    printf("Codice prenotazione: %d\n", nuova.codice_prenotazione);
+    return prenotazioni; 
+}
+
+void gestisciListaAttesa (NodoAttesa** lista_attesa, Prenotazione nuova) {
     char scelta; 
-    // CASO 1: posti disponibili sufficienti, quindi registro la prenotazione
-    if (spettacoli[indice_spettacolo].posti_disponibili >= nuova.numero_posti) {
-        nuova.importo_totale = nuova.numero_posti * spettacoli[indice_spettacolo].prezzo_biglietto; // calcolo l'importo totale
-        spettacoli[indice_spettacolo].posti_disponibili -= nuova.numero_posti; // aggiorno i posti disponibili
-        nuova.codice_prenotazione = *codice_prenotaz; // assegno il codice della prenotazione
-        (*codice_prenotaz)++; // incremento il codice della prenotazione per la prossima prenotazione
-        // creo un nuovo nodo nella lista delle prenotazioni e lo inserisco in coda 
-        prenotazioni = inserisciInCodaPrenotazione(prenotazioni, nuova);
-        printf("Prenotazione registrata correttamente!\n");
-        printf("Codice prenotazione: %d\n", nuova.codice_prenotazione);
-    } 
-    // CASO 2: posti disponibili insufficienti, quindi chiedo se vuole essere agggiunto alla lista d'attesa
-    else {
-        printf("Attenzione: i posti disponibili sono insufficienti per la prenotazione.\n");
+    printf("Attenzione: i posti disponibili sono insufficienti per la prenotazione.\n");
         do {
             printf("Vuoi essere aggiunto alla lista d'attesa? [s/n]: ");
             scanf(" %c", &scelta); 
-            while (getchar() != '\n');
+            cleanBuffer(); 
             if (scelta == 's' || scelta == 'S') {
                 if (cercaRichiestaAttesa(*lista_attesa, nuova.codice_cliente, nuova.codice_spettacolo) == 1) {
                     printf("Sei gia' presente nella lista d'attesa per questo spettacolo.\n"); 
@@ -508,8 +563,15 @@ NodoPrenotazione* registraPrenotazione (Spettacolo* spettacoli, int n_spettacoli
                     richiesta.codice_spettacolo = nuova.codice_spettacolo;
                     richiesta.numero_posti = nuova.numero_posti;
                     strcpy(richiesta.data_richiesta, nuova.data_prenotazione); 
-                    *lista_attesa = inserisciInCodaAttesa(*lista_attesa, richiesta); 
-                    printf("Sei stato aggiunto alla lista d'attesa.\n");
+                    int successo; 
+
+                    *lista_attesa = inserisciInCodaAttesa(*lista_attesa, richiesta, &successo);
+                    if (successo == 1) {
+                        printf("Sei stato aggiunto alla lista d'attesa.\n");
+                    } else {
+                        printf("Errore: impossibile aggiungerti alla lista d'attesa.\n");
+
+                    }
                 }
             } else if (scelta == 'n' || scelta == 'N') {
                 printf("Prenotazione annullata.\n");
@@ -517,6 +579,42 @@ NodoPrenotazione* registraPrenotazione (Spettacolo* spettacoli, int n_spettacoli
                 printf("Scelta non valida, riprova.\n");
             }
         } while (scelta != 's' && scelta != 'S' && scelta != 'n' && scelta != 'N');
+}
+
+NodoPrenotazione* registraPrenotazione (Spettacolo* spettacoli, int n_spettacoli, Cliente** clienti, int* n_clienti, int* capacita_clienti, NodoPrenotazione* prenotazioni, int* codice_prenotaz, NodoAttesa** lista_attesa) {
+    // restituisce la nuova testa della lista Prenotazioni 
+    Prenotazione nuova; 
+    int indice_spettacolo, indice_cliente;
+    
+    printf("Prima di inserire una prenotazione devi inserire lo spettacolo e il cliente nel database!!!\n");
+
+    // Chiedo il codice dello spettacolo e verifico se esiste 
+    indice_spettacolo = richiediSpettacolo(spettacoli, n_spettacoli, &nuova.codice_spettacolo);
+    if (indice_spettacolo == -1) return prenotazioni; 
+
+    // Chiedo il codice del cliente e verifico se esiste 
+    indice_cliente = richiediCliente(clienti, n_clienti, capacita_clienti, &nuova.codice_cliente);
+    if (indice_cliente == -1) return prenotazioni; 
+
+    // Chiedo il numero di posti 
+    nuova.numero_posti = richiediNumeroPosti(); 
+    
+    // Chiedo la data della prenotazione 
+    richiediDataPrenotazione(nuova.data_prenotazione);
+   if (confrontaDate(nuova.data_prenotazione, spettacoli[indice_spettacolo].data_spettacolo) == 1) 
+   {
+    printf("Errore: impossibile registrare una prenotazione per uno spettacolo passato.\n");
+    return prenotazioni;
+   }
+
+    // CASO 1: posti disponibili sufficienti, quindi registro la prenotazione
+    if (spettacoli[indice_spettacolo].posti_disponibili >= nuova.numero_posti) {
+       prenotazioni = confermaPrenotazione(prenotazioni, nuova, spettacoli, indice_spettacolo, codice_prenotaz);
+    } 
+    // CASO 2: posti disponibili insufficienti, quindi chiedo se vuole essere agggiunto alla lista d'attesa
+    else {
+        gestisciListaAttesa(lista_attesa, nuova); 
+        
     }
     return prenotazioni; // nuova testa della lista delle prenotazioni
 }   
@@ -554,7 +652,7 @@ NodoAttesa* eliminaNodoAttesa (NodoAttesa* lista_attesa, int codice_cliente, int
     NodoAttesa* p = lista_attesa; 
     NodoAttesa* prec = NULL; 
 
-    while (p != NULL && p->dati.codice_spettacolo != codice_spettacolo || p->dati.codice_cliente != codice_cliente) {
+    while (p != NULL && (p->dati.codice_spettacolo != codice_spettacolo || p->dati.codice_cliente != codice_cliente)) {
         prec = p; 
         p = p->next;
     }
@@ -574,21 +672,62 @@ NodoAttesa* eliminaNodoAttesa (NodoAttesa* lista_attesa, int codice_cliente, int
     }
 }
 
+NodoPrenotazione* promuoviDaListaAttesa (NodoPrenotazione* prenotazioni, Spettacolo* spettacoli, NodoAttesa** lista_attesa, int num_spettacoli, int codice_spettacolo, int indice_spettacolo, int* codice_prenotaz) {
+
+    NodoAttesa* temp = *lista_attesa;
+
+    while (temp != NULL && spettacoli[indice_spettacolo].posti_disponibili > 0) {
+
+        NodoAttesa* successivo = temp->next;
+
+        if (temp->dati.codice_spettacolo == codice_spettacolo &&
+            temp->dati.numero_posti <= spettacoli[indice_spettacolo].posti_disponibili) {
+
+            Prenotazione nuova;
+
+            nuova.codice_cliente = temp->dati.codice_cliente;
+            nuova.codice_prenotazione = *codice_prenotaz;
+            nuova.codice_spettacolo = temp->dati.codice_spettacolo;
+            nuova.numero_posti = temp->dati.numero_posti;
+            nuova.importo_totale = nuova.numero_posti * spettacoli[indice_spettacolo].prezzo_biglietto;
+            strcpy(nuova.data_prenotazione, temp->dati.data_richiesta);
+            int successo; 
+            prenotazioni = inserisciInCodaPrenotazione(prenotazioni, nuova, &successo);
+            if (successo == 0) {
+                printf("Errore: impossibile promuovere la prenotazione dalla lista d'attesa.\n");
+            } else {
+            spettacoli[indice_spettacolo].posti_disponibili -= nuova.numero_posti;
+            (*codice_prenotaz)++;
+
+            int codice_cliente = temp->dati.codice_cliente;
+            *lista_attesa = eliminaNodoAttesa(*lista_attesa, codice_cliente, codice_spettacolo);
+
+            printf("La prenotazione %d e' stata effettuata!\n", nuova.codice_prenotazione);
+            }
+        }
+        temp = successivo;
+    }
+
+    return prenotazioni;
+}
+
 NodoPrenotazione* annullaPrenotazione (NodoPrenotazione* prenotazioni,  Spettacolo* spettacoli, NodoAttesa** lista_attesa, int num_spettacoli, int* codice_prenotaz) {
     int codice_da_annullare;
     printf("Inserisci il codice della prenotazione da annullare: ");
     scanf("%d", &codice_da_annullare); 
-    if (cercaPrenotazione(prenotazioni, codice_da_annullare) == 0) {
+    cleanBuffer(); 
+    
+    // Trovo la prenotazione da annullare: 
+    NodoPrenotazione* p = cercaPrenotazione(prenotazioni, codice_da_annullare); 
+    if (p == NULL) {
         printf("Errore: la prenotazione con codice %d non esiste.\n", codice_da_annullare);
         return prenotazioni;
     }
-    // Trovo la prenotazione da annullare: 
-    NodoPrenotazione* p = prenotazioni; 
-    while (p != NULL && p->dati.codice_prenotazione != codice_da_annullare) {
-        p = p->next; 
-    }
+    
+    // Salvo i dati che mi servono prima di eliminare la prenotazione
     int codice_spettacolo = p->dati.codice_spettacolo; 
     int numero_posti_da_liberare = p->dati.numero_posti;
+
     // incremento posti disponibili dello spettacolo della prenotazione
     int i = cercaSpettacolo(spettacoli, num_spettacoli, codice_spettacolo);
     if (i == -1) {
@@ -599,34 +738,7 @@ NodoPrenotazione* annullaPrenotazione (NodoPrenotazione* prenotazioni,  Spettaco
     }
 
     // Gestione lista d'attesa 
-    // Devo scorrere tutta la lista d'attesa e riempire i posti dove è disponibile 
-    NodoAttesa* temp = *lista_attesa;  
-    
-    while (temp != NULL && spettacoli[i].posti_disponibili > 0) {
-        NodoAttesa* successivo = temp->next; 
-        // Controllo se c'è una richiesta con lo stesso spettacolo e il numero di posti necessari disponibile
-        if (temp->dati.codice_spettacolo == codice_spettacolo && temp->dati.numero_posti <= spettacoli[i].posti_disponibili) 
-        {
-            // Creo una nuova prenotazione
-            Prenotazione new; 
-            new.codice_cliente = temp->dati.codice_cliente;
-            new.codice_prenotazione = *codice_prenotaz;
-            new.codice_spettacolo = temp->dati.codice_spettacolo; 
-            new.numero_posti = temp->dati.numero_posti;
-            new.importo_totale = new.numero_posti * spettacoli[i].prezzo_biglietto;
-            strcpy(new.data_prenotazione, temp->dati.data_richiesta);
-            // Aggiungo alla lista delle prenotazioni
-            prenotazioni = inserisciInCodaPrenotazione(prenotazioni, new);
-            // Aggiorno i posti disponibili:
-            spettacoli[i].posti_disponibili -= new.numero_posti;
-            // Incremento il codice della prossima prenotazione 
-            (*codice_prenotaz)++;
-            // Elimino il nodo dalla lista d'attesa
-            *lista_attesa = eliminaNodoAttesa(*lista_attesa, temp->dati.codice_cliente, temp->dati.codice_spettacolo);
-            printf("La prenotazione %d e' stata effettuata!\n", new.codice_prenotazione); 
-        }
-        temp = successivo;
-    }
+    prenotazioni = promuoviDaListaAttesa(prenotazioni, spettacoli, lista_attesa, num_spettacoli, codice_spettacolo, i, codice_prenotaz);
 
     // Elimino il nodo dalla lista gestendo i tre casi 
     prenotazioni = eliminaNodoPrenotazione (prenotazioni, codice_da_annullare);
@@ -659,6 +771,7 @@ void visualizzaPrenotazioni (NodoPrenotazione* prenotazioni, Spettacolo* spettac
 }
 
 void stampaSingolaPrenotazione (NodoPrenotazione p) {
+
     printf("Prenotazione: %d | Cliente: %d | Spettacolo: %d | Posti: %d | Data: %s | Importo: %.2f\n", 
         p.dati.codice_prenotazione, p.dati.codice_cliente, p.dati.codice_spettacolo, p.dati.numero_posti, p.dati.data_prenotazione, p.dati.importo_totale);
     printf("\n------------\n");
@@ -668,6 +781,7 @@ void visualizzaPrenotazioniCliente (NodoPrenotazione* prenotazioni, Cliente* cli
     int codice_cliente; 
     printf("Inserisci il codice del cliente di cui vuoi visualizzare le prenotazioni: ");
     scanf("%d", &codice_cliente);
+    cleanBuffer(); 
     int j = cercaCliente(clienti, num_clienti, codice_cliente);
     if (j == -1) {
         printf("Cliente non trovato.\n");
@@ -698,6 +812,7 @@ void visualizzaPrenotazioniSpettacolo (NodoPrenotazione* prenotazioni, Spettacol
     int codice_spettacolo; 
     printf("Inserisci il codice dello spettacolo di cui vuoi visualizzare le prenotazioni: ");
     scanf("%d", &codice_spettacolo);
+    cleanBuffer(); 
     int i = cercaSpettacolo(spettacoli, num_spettacoli, codice_spettacolo);
     if (i == -1) {
         printf("Spettacolo non trovato.\n");
@@ -842,6 +957,7 @@ void statisticheGenerali (Spettacolo* spettacoli, int num_spettacoli, Cliente* c
 }
 
 void spettacoliPerGenere (Spettacolo* spettacoli, int num_spettacoli) {
+
     if (num_spettacoli == 0) {
         printf("Non ci sono spettacoli in programma.\n");
         return;
@@ -1203,8 +1319,15 @@ int caricaPrenotazioni (NodoPrenotazione** prenotazioni, int *prossimo_codice) {
         }
 
         // creo nuovo nodo prenotazione e lo inserisco in coda
-        *prenotazioni = inserisciInCodaPrenotazione (*prenotazioni, dati);
-
+        int successo;
+        *prenotazioni = inserisciInCodaPrenotazione (*prenotazioni, dati, &successo);
+        if (successo == 0) {
+            printf("Errore: impossibile creare il nodo della prenotazione.\n");
+            fclose(fp); 
+            liberaListaPrenotazioni(*prenotazioni); 
+            *prenotazioni = NULL; 
+            return 0; 
+        }
         if (dati.codice_prenotazione > max_codice) max_codice = dati.codice_prenotazione;
     }
 
@@ -1254,7 +1377,16 @@ int caricaAttesa (NodoAttesa** lista_attesa) {
         }
 
         // creo nuovo nodo richiesta di attesa e lo inserisco in coda
-        *lista_attesa = inserisciInCodaAttesa (*lista_attesa, dati);
+        int successo;
+        *lista_attesa = inserisciInCodaAttesa (*lista_attesa, dati, &successo);
+        if (successo == 0)
+        {
+            printf("Errore nella creazione del nodo della lista d'attesa.\n");
+            fclose(fp); 
+            liberaListaAttesa(*lista_attesa);
+            *lista_attesa = NULL; 
+            return 0; 
+        }
     }
 
     fclose(fp); 
@@ -1332,7 +1464,7 @@ void uscitaProgramma (Spettacolo* spettacoli, int num_spettacoli, Cliente* clien
     do {
         printf("Vuoi salvare i dati su un file binario? [s/n] ");
         scanf(" %c", &scelta);
-        while (getchar() != '\n');
+        cleanBuffer(); 
         if (scelta == 's' || scelta == 'S') {
             salvaFileBinario(spettacoli, num_spettacoli, clienti, num_clienti, prenotazioni, lista_attesa);
         } else if (scelta == 'n' || scelta == 'N') {
@@ -1358,8 +1490,10 @@ int main() {
     printf("\n=== SISTEMA GESTIONE TEATRO ===\n");
     printf("Inserisci capacita' massima spettacoli: ");
     scanf(" %d", &capacita_spettacoli);
+    cleanBuffer(); 
     printf("Inserisci capacita' massima clienti: ");
     scanf(" %d", &capacita_clienti);
+    cleanBuffer(); 
 
     if (capacita_spettacoli <= 0) {
         printf("La capacità degli spettacoli deve essere maggiore di zero.\n");
@@ -1431,6 +1565,7 @@ int main() {
 
         printf("\nInserisci la tua scelta: ");
         scanf("%d", &scelta);
+        cleanBuffer(); 
 
         switch (scelta) {
 
@@ -1443,28 +1578,13 @@ int main() {
                 stampaProgrammazSpettacoli (spettacoli, num_spettacoli);
                 break; 
             case 3: 
-            {
-                int ricerca; 
                 // Cerca spettacolo per codice
-                printf("Inserisci il codice dello spettacolo da cercare: ");
-                scanf("%d", &ricerca);
-                int index = cercaSpettacolo(spettacoli, num_spettacoli, ricerca);
-                if (index != -1) {
-                    stampaSpettacolo_singolo(spettacoli[index]);
-                } else {
-                    printf("Lo spettacolo con codice %d non esiste.\n", ricerca);
-                }
+                trovaSpettacolo (spettacoli, num_spettacoli);
                 break; 
-            }
             case 4: 
             {
                 // Cerca spettacoli per genere
-                printf("Inserisci il genere da cercare: ");
-                char genere[51];
-                scanf("%50s", genere);
-                while (getchar() != '\n');
-                printf("SPETTACOLI DEL GENERE: %s\n", genere);
-                cercaGenere(spettacoli, num_spettacoli, genere);
+                cercaGenere(spettacoli, num_spettacoli);
                 break; 
             }
             case 5: 
@@ -1480,21 +1600,12 @@ int main() {
                 stampaClienti(clienti, num_clienti);
                 break; 
             case 8: 
-            {   // Cerca cliente per codice
-                int ricerca; 
-                printf("Inserisci il codice del cliente da cercare: ");
-                scanf("%d", &ricerca);
-                int index = cercaCliente(clienti, num_clienti, ricerca);
-                if (index != -1) {
-                    stampaCliente_singolo(clienti[index]);
-                } else {
-                    printf("Il cliente con codice %d non esiste.\n", ricerca);
-                }
-                break; 
-            }
+                // Cerca cliente per codice
+                trovaCliente (clienti, num_clienti);
+                break;
             case 9:
                 // Registra nuova prenotazione
-                prenotazioni = registraPrenotazione(spettacoli,num_spettacoli, clienti, num_clienti, capacita_clienti, prenotazioni, &codice_prenotaz, &lista_attesa);
+                prenotazioni = registraPrenotazione(spettacoli,num_spettacoli, &clienti, &num_clienti, &capacita_clienti, prenotazioni, &codice_prenotaz, &lista_attesa);
                 break; 
             case 10:
                 // Annulla prenotazione
