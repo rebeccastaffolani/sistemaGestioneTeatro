@@ -737,6 +737,8 @@ NodoPrenotazione* annullaPrenotazione (NodoPrenotazione* prenotazioni,  Spettaco
         spettacoli[i].posti_disponibili += numero_posti_da_liberare;
     }
 
+    printf("Prenotazione %d annullata: liberati %d posti.\n", codice_da_annullare, numero_posti_da_liberare);
+    
     // Gestione lista d'attesa 
     prenotazioni = promuoviDaListaAttesa(prenotazioni, spettacoli, lista_attesa, num_spettacoli, codice_spettacolo, i, codice_prenotaz);
 
@@ -883,6 +885,28 @@ void liberaListaAttesa (NodoAttesa* lista_attesa) {
     }
 }
 
+int contaNodiPrenotazione (NodoPrenotazione* prenotazioni) {
+    // restituisce 0 se la lista è vuota, il numero dei nodi altrimenti
+    int count = 0; 
+    NodoPrenotazione* p = prenotazioni;  
+    while (p != NULL) {
+        count++; 
+        p = p->next;
+    }
+    return count;
+}
+
+int contaNodiAttesa (NodoAttesa* lista_attesa) {
+    // restituisce 0 se la lista è vuota, il numero dei nodi altrimenti
+    int count = 0; 
+    NodoAttesa* p = lista_attesa;  
+    while (p != NULL) {
+        count++; 
+        p = p->next;
+    }
+    return count;
+}
+
 /*--- STATISTICHE GENERALI ---*/
 void migliorSpettacolo (Spettacolo* spettacoli, int num_spettacoli) {
     if (num_spettacoli == 0)
@@ -933,21 +957,12 @@ void statisticheGenerali (Spettacolo* spettacoli, int num_spettacoli, Cliente* c
 
     NodoPrenotazione* p = prenotazioni; 
     float incasso_tot = 0.0; 
-    int n_prenotaz = 0; 
     while (p != NULL) {
-        n_prenotaz++; 
         incasso_tot += p->dati.importo_totale;
         p = p->next; 
     }
-    printf("Numero di prenotazioni: %d\n", n_prenotaz);
-
-    NodoAttesa* l = lista_attesa; 
-    int n_attesa = 0; 
-    while (l != NULL) {
-        n_attesa++; 
-        l = l->next; 
-    }
-    printf("Numero di richieste in attesa: %d\n", n_attesa);
+    printf("Numero di prenotazioni: %d\n", contaNodiPrenotazione(prenotazioni));
+    printf("Numero di richieste in attesa: %d\n", contaNodiAttesa(lista_attesa));
 
     printf("Incasso totale: %.2f euro\n",incasso_tot);
 
@@ -1113,12 +1128,7 @@ int salvaPrenotazioni (NodoPrenotazione* prenotazioni) {
     }
 
     // Conto il numero di prenotazioni
-    int count = 0; 
-    NodoPrenotazione *testa = prenotazioni; 
-    while (testa != NULL) {
-        count++; 
-        testa = testa->next; 
-    }
+    int count = contaNodiPrenotazione(prenotazioni); 
 
     if (fwrite(&count, sizeof(int), 1, fp) != 1) {
         printf("Errore nel salvataggio del numero di prenotazioni.\n");
@@ -1149,13 +1159,8 @@ int salvaAttesa (NodoAttesa* lista_attesa) {
         return 0;
     }
 
-    // Conto il numero di prenotazioni
-    int count = 0; 
-    NodoAttesa *testa = lista_attesa; 
-    while (testa != NULL) {
-        count++; 
-        testa = testa->next; 
-    }
+    // Conto il numero di richieste 
+    int count = contaNodiAttesa(lista_attesa); 
 
     if (fwrite(&count, sizeof(int), 1, fp) != 1) {
         printf("Errore nel salvataggio del numero di richieste di attesa.\n");
@@ -1434,7 +1439,7 @@ int esportaReport (NodoPrenotazione* prenotazioni, Spettacolo* spettacoli, int n
         printf("Errore nell'apertura del file.\n");
         return 0;
     }
-    int n = 0; // numero prenotazioni 
+    int n = contaNodiPrenotazione(prenotazioni); 
     float incasso = 0.0; 
     NodoPrenotazione *p = prenotazioni; 
     while (p != NULL) {
@@ -1449,7 +1454,6 @@ int esportaReport (NodoPrenotazione* prenotazioni, Spettacolo* spettacoli, int n
         fprintf(fp, "Codice prenotazioni: %d | Spettacolo: %s (codice: %d) | Cliente: %s %s (codice: %d) | Numero posti: %d | Importo %.2f | Data: %s\n",
         p->dati.codice_prenotazione, spettacoli[s].titolo, p->dati.codice_spettacolo, clienti[c].cognome, clienti[c].nome, p->dati.codice_cliente, 
         p->dati.numero_posti, p->dati.importo_totale, p->dati.data_prenotazione);
-        n++;
         incasso += p->dati.importo_totale;
 
         p = p->next; 
