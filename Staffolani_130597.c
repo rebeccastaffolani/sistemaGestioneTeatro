@@ -113,6 +113,7 @@ int cercaSpettacolo (Spettacolo* spettacoli, int n, int codice) {
 
 void inserisciSpettacolo (Spettacolo** spettacoli, int *n, int *capacita) {
     if (*n >= *capacita) {
+        printf("Capacita' massima raggiunta. Aumento la capacita' dell'array.\n");
         // Usiamo realloc 
         Spettacolo* temp = (Spettacolo*) realloc(*spettacoli, (*capacita + 10) * sizeof(Spettacolo));
         if (temp == NULL) {
@@ -121,6 +122,7 @@ void inserisciSpettacolo (Spettacolo** spettacoli, int *n, int *capacita) {
         }
         *spettacoli = temp; 
         *capacita += 10;
+        printf("Capacita' array aumentata a %d.\n", *capacita);
     }
     // Dichiarazione nuova variabile spettacolo
     Spettacolo nuovo; 
@@ -175,12 +177,12 @@ void inserisciSpettacolo (Spettacolo** spettacoli, int *n, int *capacita) {
     printf("Spettacolo inserito correttamente!\n");
 } 
 
-void stampaSpettacolo_singolo (Spettacolo spett) {
+void stampaSpettacolo_singolo (Spettacolo* spett) {
 
     printf("-----------------\n");
-    printf("Codice: %d | Titolo: %s | Genere: %s |", spett.codice_spettacolo, spett.titolo, spett.genere);
+    printf("Codice: %d | Titolo: %s | Genere: %s |", spett->codice_spettacolo, spett->titolo, spett->genere);
     printf(" Data: %s | Posti totali: %d | Posti disponibili: %d | Prezzo biglietto: %.2f\n", 
-        spett.data_spettacolo, spett.posti_totali, spett.posti_disponibili, spett.prezzo_biglietto);
+        spett->data_spettacolo, spett->posti_totali, spett->posti_disponibili, spett->prezzo_biglietto);
 }
 
 void trovaSpettacolo (Spettacolo* spettacoli, int num_spettacoli) {
@@ -191,7 +193,7 @@ void trovaSpettacolo (Spettacolo* spettacoli, int num_spettacoli) {
     cleanBuffer(); 
     int index = cercaSpettacolo(spettacoli, num_spettacoli, ricerca);
     if (index != -1) {
-        stampaSpettacolo_singolo(spettacoli[index]);
+        stampaSpettacolo_singolo(&spettacoli[index]);
     } else {
         printf("Lo spettacolo con codice %d non esiste.\n", ricerca);
     }
@@ -204,7 +206,7 @@ void stampaProgrammazSpettacoli (Spettacolo* spettacoli, int n) {
         return;
     }
     for (int i = 0; i < n; i++) {
-        stampaSpettacolo_singolo (spettacoli[i]);
+        stampaSpettacolo_singolo (&spettacoli[i]);
     }
 }
 
@@ -217,7 +219,7 @@ void cercaGenere (Spettacolo* spettacoli, int n) {
     printf("SPETTACOLI DEL GENERE: %s\n", genere);
     for (int i = 0; i < n; i++) {
         if (strcmp(spettacoli[i].genere, genere) == 0) {
-            stampaSpettacolo_singolo(spettacoli[i]);
+            stampaSpettacolo_singolo(&spettacoli[i]);
             trovato = 1; 
         }
     }
@@ -290,6 +292,7 @@ int validaEmail (char email[]) {
 void inserisciCliente (Cliente** clienti, int *n, int *capacita) {
 
     if (*n >= *capacita) {
+        printf("Capacita' massima raggiunta. Aumento la capacita' dell'array.\n");
         // Usiamo realloc 
         Cliente* temp = (Cliente*) realloc(*clienti, (*capacita + 10) * sizeof(Cliente));
         if (temp == NULL) {
@@ -298,6 +301,7 @@ void inserisciCliente (Cliente** clienti, int *n, int *capacita) {
         }
         *clienti = temp;
         *capacita += 10; 
+        printf("Capacita' array aumentata a %d.\n", *capacita);
     }
     Cliente nuovo; 
     do {
@@ -339,11 +343,11 @@ void inserisciCliente (Cliente** clienti, int *n, int *capacita) {
     (*n)++; // incremento numero di clienti 
 }
 
-void stampaCliente_singolo (Cliente cliente) {
+void stampaCliente_singolo (Cliente* cliente) {
 
     printf("\n-----------------\n");
     printf("Codice: %d | Nome: %s | Cognome: %s | Email: %s | Data iscrizione: %s\n", 
-        cliente.codice_cliente, cliente.nome, cliente.cognome, cliente.email, cliente.data_iscrizione);
+        cliente->codice_cliente, cliente->nome, cliente->cognome, cliente->email, cliente->data_iscrizione);
 }
 
 void trovaCliente (Cliente* clienti, int num_clienti) {
@@ -353,7 +357,7 @@ void trovaCliente (Cliente* clienti, int num_clienti) {
     cleanBuffer(); 
     int index = cercaCliente(clienti, num_clienti, ricerca);
     if (index != -1) {
-        stampaCliente_singolo(clienti[index]);
+        stampaCliente_singolo(&clienti[index]);
     } else {
         printf("Il cliente con codice %d non esiste.\n", ricerca);
     }
@@ -365,7 +369,7 @@ void stampaClienti (Cliente* clienti, int n) {
         printf("Non ci sono clienti registrati.\n");
     }
     for (int i = 0; i < n; i++) {
-        stampaCliente_singolo (clienti[i]);
+        stampaCliente_singolo (&clienti[i]);
     }
 }
 
@@ -500,7 +504,7 @@ int richiediCliente (Cliente** clienti, int* n_clienti, int* capacita_clienti, i
 int richiediNumeroPosti() {
     int numero_posti = 0; 
     do {
-        printf("Inserisci il numero di posti da prenotare: ");
+        printf("Inserisci il numero di posti da prenotare (1-10): ");
         scanf("%d", &numero_posti);
         cleanBuffer(); 
         if (numero_posti <= 0) 
@@ -772,10 +776,10 @@ void visualizzaPrenotazioni (NodoPrenotazione* prenotazioni, Spettacolo* spettac
     }
 }
 
-void stampaSingolaPrenotazione (NodoPrenotazione p) {
+void stampaSingolaPrenotazione (NodoPrenotazione* p) {
 
     printf("Prenotazione: %d | Cliente: %d | Spettacolo: %d | Posti: %d | Data: %s | Importo: %.2f\n", 
-        p.dati.codice_prenotazione, p.dati.codice_cliente, p.dati.codice_spettacolo, p.dati.numero_posti, p.dati.data_prenotazione, p.dati.importo_totale);
+        p->dati.codice_prenotazione, p->dati.codice_cliente, p->dati.codice_spettacolo, p->dati.numero_posti, p->dati.data_prenotazione, p->dati.importo_totale);
     printf("\n------------\n");
 }
 
@@ -796,7 +800,7 @@ void visualizzaPrenotazioniCliente (NodoPrenotazione* prenotazioni, Cliente* cli
     while (p != NULL) {
         if (p->dati.codice_cliente == codice_cliente) 
         {
-            stampaSingolaPrenotazione (*p);
+            stampaSingolaPrenotazione (p);
             totale_spesa += p->dati.importo_totale;
             esiste_prenotaz = 1; 
         }
@@ -828,7 +832,7 @@ void visualizzaPrenotazioniSpettacolo (NodoPrenotazione* prenotazioni, Spettacol
     while (p != NULL) {
         if (p->dati.codice_spettacolo == codice_spettacolo) 
         {
-            stampaSingolaPrenotazione (*p);
+            stampaSingolaPrenotazione (p);
             incasso += p->dati.importo_totale;
             posti_occupati += p->dati.numero_posti;
             esiste_prenotaz = 1; 
@@ -1058,7 +1062,8 @@ void top5SpettacoliPerIncasso (Spettacolo* spettacoli, int num_spettacoli, NodoP
     int n = 5; 
     if (num_spettacoli < 5) n = num_spettacoli; 
     for (int i = 0; i < n; i++) {
-        stampaSpettacolo_singolo (spettacoli[spett[i].indice]);
+        printf("%d posto: \n", i + 1);
+        stampaSpettacolo_singolo (&spettacoli[spett[i].indice]);
         printf("Incasso totale: %.2f\n", spett[i].incasso);
     }
 
