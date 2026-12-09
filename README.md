@@ -27,5 +27,3 @@ C
 ## Anno accademico
 2026/2027
 
-## Stato del progetto
-In fase di sviluppo.
